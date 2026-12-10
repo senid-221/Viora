@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: Viora AI API
+  version: 1.0.0
+  description: |
+    API contract required by the Viora AI frontend.
+    The frontend runs in two modes:
+    - live: this API is reachable (see GET /health)
+    - demo: API unreachable, frontend falls back to bundled sample data
+    Chat responses are streamed as Server-Sent Events (text/event-stream).
+servers:
+  - url: http://localhost:8787/api/v1
+    description: Local dev mock server (server/mock-server.mjs)
+
+paths:
+  /health:
+    get:
+      operationId: healthPing
+      summary: Liveness probe used by the frontend for mode detection
+      responses:
+        "200":
+          description: API is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+
+  /profile:
+    get:
+      operationId: getProfile
+      summary: Current user profile shown in the dashboard header
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+
+  /health/summary:
+    get:
+      operationId: getHealthSummary
+      summary: Today's health score card
+      responses:
+        "200":
+          description: Health summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthSummary" }
+
+  /health/metrics:
+    get:
+      operationId: getMetrics
+      summary: Today-at-a-glance stat cards (steps, heart rate, sleep, water)
+      parameters:
+        - name: range
+          in: query
+          schema: { type: string, enum: [today, week], default: today }
+      responses:
+        "200":
+          description: Metric cards
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Metrics" }
+
+  /chat/messages:
+    post:
+      operationId: sendChatMessage
+      summary: Send a user message and stream the assistant reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 2000 }
+                conversationId: { type: string, nullable: true }
+      responses:
+        "200":
+          description: |
+            SSE stream. Each event is a JSON `data:` line:
+              {"type":"token","text":"..."}   incremental reply text
+              {"type":"done","conversationId":"..."}  end of reply
+            Stream ends after the `done` event.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "400":
+          description: Invalid message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  schemas:
+    Profile:
+      type: object
+      required: [name, plan, dateLabel]
+      properties:
+        name: { type: string, example: David Peterson }
+        avatarUrl: { type: string, example: assets/avatar.jpg }
+        plan: { type: string, example: Pro }
+        dateLabel: { type: string, example: "Mon, Sep 14" }
+
+    HealthSummary:
+      type: object
+      required: [score, outOf, deltaPct]
+      properties:
+        score: { type: integer, example: 86 }
+        outOf: { type: integer, example: 100 }
+        deltaPct: { type: number, example: 4.0 }
+        note: { type: string, example: "More than +4.00% than last week." }
+
+    Metrics:
+      type: object
+      required: [steps, heartRate, sleep, water]
+      properties:
+        steps:
+          type: object
+          required: [value, series]
+          properties:
+            value: { type: integer, example: 6824 }
+            series:
+              type: array
+              items: { type: number }
+              description: Bar heights normalized 0..1
+        heartRate:
+          type: object
+          required: [value, unit, series]
+          properties:
+            value: { type: integer, example: 72 }
+            unit: { type: string, example: bpm }
+            series:
+              type: array
+              items: { type: number }
+              description: Line points normalized 0..1
+        sleep:
+          type: object
+          required: [hours, minutes, series]
+          properties:
+            hours: { type: integer, example: 7 }
+            minutes: { type: integer, example: 42 }
+            series:
+              type: array
+              items: { type: number }
+        water:
+          type: object
+          required: [glasses, goal, series]
+          properties:
+            glasses: { type: integer, example: 5 }
+            goal: { type: integer, example: 8 }
+            series:
+              type: array
+              items: { type: number }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }

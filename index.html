@@ -94,7 +94,7 @@
         </div>
       </header>
 
-      <h1 class="dash-greeting">Hello,<br />David Peterson!</h1>
+      <h1 class="dash-greeting" id="dash-greeting">Hello,<br />David Peterson!</h1>
 
       <article class="score-card frost">
         <div class="score-card__row">
@@ -104,24 +104,25 @@
           <div class="score-card__meta">
             <span class="score-card__caption">Today's health score</span>
             <div class="score-card__value-row">
-              <span class="score-card__value">86<small>/100</small></span>
-              <span class="score-card__delta">
+              <span class="score-card__value" id="score-value">86<small>/100</small></span>
+              <span class="score-card__delta" id="score-delta">
                 <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 4.00%
               </span>
             </div>
           </div>
         </div>
-        <p class="score-card__note">More than +4.00% than last week.</p>
+        <p class="score-card__note" id="score-note">More than +4.00% than last week.</p>
       </article>
 
       <div class="glance-head">
         <h2>Today at a glance</h2>
+        <span class="mode-badge" id="mode-badge" role="status"><i></i><span>Checking…</span></span>
         <button type="button" class="glance-head__all">See all</button>
       </div>
 
       <div class="stat-grid">
-        <article class="stat-card frost">
+        <article class="stat-card frost" data-metric="steps">
           <span class="stat-card__value">6,824</span>
           <svg class="stat-card__chart" viewBox="0 0 110 34" aria-hidden="true">
             <g fill="var(--ink)">
@@ -131,7 +132,7 @@
           <span class="stat-card__label">Step</span>
         </article>
 
-        <article class="stat-card frost">
+        <article class="stat-card frost" data-metric="heartRate">
           <span class="stat-card__value">72 <small>bpm</small></span>
           <svg class="stat-card__chart" viewBox="0 0 110 34" fill="none" aria-hidden="true">
             <path d="M0 20h16l4-6 5 12 6-22 6 26 5-10h14l4-5 5 9 6-16 6 18 4-6h29" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -139,7 +140,7 @@
           <span class="stat-card__label">Heart rate</span>
         </article>
 
-        <article class="stat-card frost">
+        <article class="stat-card frost" data-metric="sleep">
           <span class="stat-card__value">7<small>h</small> 42<small>m</small></span>
           <svg class="stat-card__chart" viewBox="0 0 110 34" aria-hidden="true">
             <g fill="var(--ink)">
@@ -149,7 +150,7 @@
           <span class="stat-card__label">Sleep</span>
         </article>
 
-        <article class="stat-card frost">
+        <article class="stat-card frost" data-metric="water">
           <span class="stat-card__value">5/8 <small>glass</small></span>
           <svg class="stat-card__chart" viewBox="0 0 110 34" fill="none" aria-hidden="true">
             <path d="M4 26l16-8 14 4 16-14 14 10 16-6 16 8 10-4" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -206,7 +207,7 @@
         <button class="icon-btn icon-btn--frost" type="button" aria-label="Back">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
         </button>
-        <h2 class="chat-header__title">Viora AI</h2>
+        <h2 class="chat-header__title">Viora AI <span class="mode-dot" id="chat-mode-dot" aria-hidden="true"></span></h2>
         <button class="icon-btn icon-btn--frost" type="button" aria-label="More options">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
         </button>
@@ -261,6 +262,8 @@
 
 </main>
 
+<script src="config.js"></script>
+<script src="api.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
